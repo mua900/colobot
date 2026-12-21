@@ -40,5 +40,5 @@ public:
     SDL_IOStream* GetHandler();
 
 private:
-    SDL_IOStream* m_rwops = nullptr;
+    SDL_IOStream* m_iostream = nullptr;
 };

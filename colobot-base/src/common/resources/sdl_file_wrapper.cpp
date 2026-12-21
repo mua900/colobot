@@ -32,40 +32,40 @@ namespace
 bool SDLClose(void *userdata)
 {
     if (userdata == nullptr)
-		return false;
+        return false;
 
-	PHYSFS_close(static_cast<PHYSFS_file *>(userdata));
-	
+    PHYSFS_close(static_cast<PHYSFS_file *>(userdata));
+
     return true;
 }
 
 Sint64 SDLSeek(void *userData, Sint64 offset, SDL_IOWhence whence)
 {
-	PHYSFS_File *file = static_cast<PHYSFS_File *>(userData);
+    PHYSFS_File *file = static_cast<PHYSFS_File *>(userData);
 
-	switch (whence)
-	{
-	default:
-	case SDL_IO_SEEK_SET:
-		{
-			auto result = PHYSFS_seek(file, offset);
-			return (result != 0) ? offset : -1;
-		}
+    switch (whence)
+    {
+        default:
+        case SDL_IO_SEEK_SET:
+        {
+            auto result = PHYSFS_seek(file, offset);
+            return (result != 0) ? offset : -1;
+        }
 
-	case SDL_IO_SEEK_CUR:
-		{
-			int position = offset + PHYSFS_tell(file);
-			auto result = PHYSFS_seek(file, position);
-			return (result != 0) ? position : -1;
-		}
+        case SDL_IO_SEEK_CUR:
+        {
+            int position = offset + PHYSFS_tell(file);
+            auto result = PHYSFS_seek(file, position);
+            return (result != 0) ? position : -1;
+        }
 
-	case SDL_IO_SEEK_END:
-		{
-			int position = PHYSFS_fileLength(file) - offset;
-			auto result = PHYSFS_seek(file, position);
-			return (result != 0) ? position : -1;
-		}
-	}
+        case SDL_IO_SEEK_END:
+        {
+            int position = PHYSFS_fileLength(file) - offset;
+            auto result = PHYSFS_seek(file, position);
+            return (result != 0) ? position : -1;
+        }
+    }
 
     return -1;
 }
@@ -77,11 +77,11 @@ Sint64 SDLSize(void *userdata)
 
 size_t SDLRead(void *userdata, void *ptr, size_t size, SDL_IOStatus* status)
 {
-	PHYSFS_File *file = static_cast<PHYSFS_File *>(userdata);
-	SDL_memset(ptr, 0, size);
+    PHYSFS_File *file = static_cast<PHYSFS_File *>(userdata);
+    SDL_memset(ptr, 0, size);
 
-	auto result = PHYSFS_readBytes(file, ptr, size);
-	return (result >= 0) ? result : 0;
+    auto result = PHYSFS_readBytes(file, ptr, size);
+    return (result >= 0) ? result : 0;
 }
 
 size_t SDLWrite(void *userdata, const void *ptr, size_t size, SDL_IOStatus* status)
@@ -109,16 +109,16 @@ CSDLFileWrapper::CSDLFileWrapper(const std::filesystem::path& filename)
         return;
     }
 
-	SDL_IOStreamInterface interface;
-	
+    SDL_IOStreamInterface interface;
+
     interface.seek = SDLSeek;
     interface.read = SDLRead;
     interface.write = SDLWrite;
     interface.size = SDLSize;
     interface.close = SDLClose;
 
-    m_rwops = SDL_OpenIO(&interface, file);
-    if (m_rwops == nullptr)
+    m_iostream = SDL_OpenIO(&interface, file);
+    if (m_iostream == nullptr)
     {
         GetLogger()->Error("Unable to allocate SDL_IOStream for \"%%\"\n", filename);
         return;
@@ -127,15 +127,16 @@ CSDLFileWrapper::CSDLFileWrapper(const std::filesystem::path& filename)
 
 CSDLFileWrapper::~CSDLFileWrapper()
 {
-    SDL_CloseIO(m_rwops);
+    SDL_CloseIO(m_iostream);
+    m_iostream = nullptr;
 }
 
 SDL_IOStream* CSDLFileWrapper::GetHandler()
 {
-    return m_rwops;
+    return m_iostream;
 }
 
 bool CSDLFileWrapper::IsOpen() const
 {
-    return m_rwops != nullptr;
+    return m_iostream != nullptr;
 }

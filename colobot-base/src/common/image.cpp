@@ -81,8 +81,8 @@ int PNGColortypeFromSurface(SDL_Surface *surface)
 {
     int colortype = PNG_COLOR_MASK_COLOR; /* grayscale not supported */
 
-	SDL_Palette* palette = SDL_GetSurfacePalette(surface);
-	const SDL_PixelFormatDetails* details = SDL_GetPixelFormatDetails(surface->format);
+ SDL_Palette* palette = SDL_GetSurfacePalette(surface);
+ const SDL_PixelFormatDetails* details = SDL_GetPixelFormatDetails(surface->format);
     if (palette)
         colortype |= PNG_COLOR_MASK_PALETTE;
     else if (details->Amask)
@@ -407,7 +407,9 @@ bool CImage::Load(const std::filesystem::path& fileName)
         m_error = "Unable to open file";
         return false;
     }
-    m_data->surface = IMG_Load_IO(file->GetHandler(), 1);
+
+    m_data->surface = IMG_Load_IO(file->GetHandler(), false);
+
     if (m_data->surface == nullptr)
     {
         m_data.reset();
@@ -459,11 +461,11 @@ void CImage::SetDataPixels(void *pixels)
 
 void CImage::FlipVertically()
 {
-	const SDL_PixelFormatDetails* details = SDL_GetPixelFormatDetails(m_data->surface->format);
+ const SDL_PixelFormatDetails* details = SDL_GetPixelFormatDetails(m_data->surface->format);
     SDL_Surface* result = SDL_CreateSurface(m_data->surface->w,
-											m_data->surface->h,
-											SDL_GetPixelFormatForMasks(
-											    details->bytes_per_pixel * 8,
+           m_data->surface->h,
+           SDL_GetPixelFormatForMasks(
+               details->bytes_per_pixel * 8,
                                                 details->Rmask,
                                                 details->Gmask,
                                                 details->Bmask,

@@ -1637,7 +1637,7 @@ const Gfx::DeviceConfig& CApplication::GetVideoConfig() const
     return *m_deviceConfig;
 }
 
-std::vector<glm::ivec2> CApplication::GetVideoResolutionList(int display) const
+std::vector<glm::ivec2> CApplication::GetVideoResolutionList(SDL_DisplayID display) const
 {
     std::vector<glm::ivec2> resolutions;
 

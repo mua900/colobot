@@ -183,7 +183,7 @@ public:
     const std::string& GetErrorMessage() const;
 
     //! Returns a list of possible video modes
-    std::vector<glm::ivec2> GetVideoResolutionList(int display = 0) const;
+    std::vector<glm::ivec2> GetVideoResolutionList(SDL_DisplayID display = SDL_GetPrimaryDisplay()) const;
 
     //! Returns the current video mode
     const Gfx::DeviceConfig& GetVideoConfig() const;
